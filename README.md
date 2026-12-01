@@ -3,6 +3,8 @@
 AI tools look like magic. This project opens them up one part at a time and shows what happens inside,
 step by step, with real models running in your browser and code short enough to read in an afternoon.
 
+**Try it:** https://luangrezende.github.io/ai-under-the-hood/
+
 | Chapter | What you see | Status |
 |---|---|---|
 | **1 · Search** | How AI finds things by meaning instead of by words | Ready |
