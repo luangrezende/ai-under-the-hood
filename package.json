@@ -1,0 +1,26 @@
+{
+  "name": "ai-under-the-hood",
+  "version": "0.1.0",
+  "private": true,
+  "description": "See how AI searches, learns, talks and creates, one visual chapter at a time.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "embed": "node scripts/embed-corpus.ts",
+    "report": "node scripts/report.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

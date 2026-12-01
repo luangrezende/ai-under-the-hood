@@ -1,0 +1,10 @@
+[
+  { "id": "car", "en": "my car won't start on a cold morning", "pt": "meu carro não pega numa manhã fria" },
+  { "id": "save", "en": "how do I save money", "pt": "como economizar dinheiro" },
+  { "id": "python-animal", "en": "how big can a python get", "pt": "qual o tamanho de uma python" },
+  { "id": "python-code", "en": "python error with spaces", "pt": "erro no python com espaços" },
+  { "id": "bank", "en": "where to open a bank account", "pt": "onde abrir conta no banco" },
+  { "id": "bench", "en": "a cat napping on a bench", "pt": "gato cochilando no banco" },
+  { "id": "sugar", "en": "dessert without sugar", "pt": "sobremesa sem açúcar" },
+  { "id": "cross", "en": "como economizar dinheiro", "pt": "how do I save money" }
+]
