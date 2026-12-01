@@ -22,11 +22,6 @@ export const S = {
   thinking: { en: "Reading your question…", pt: "Lendo sua pergunta…" },
 
   question: { en: "Question", pt: "Pergunta" },
-  change: { en: "Change", pt: "Trocar" },
-  back: { en: "Back", pt: "Voltar" },
-  next: { en: "Next", pt: "Próximo" },
-  of: { en: "of", pt: "de" },
-  techName: { en: "Technical name", pt: "Nome técnico" },
 
   puzzle: { en: "The AI found the answer", pt: "A IA achou a resposta" },
   youAsked: { en: "You asked", pt: "Você perguntou" },
@@ -148,6 +143,4 @@ export const S = {
   } as Record<string, Text>,
 };
 
-export function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? `{${key}}`));
-}
+export { fill } from "../../shared/text.ts";

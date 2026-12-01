@@ -5,14 +5,17 @@ step by step, with real models running in your browser and code short enough to 
 
 **Try it:** https://luangrezende.github.io/ai-under-the-hood/
 
-| Chapter | What you see | Status |
-|---|---|---|
-| **1 · Search** | How AI finds things by meaning instead of by words | Ready |
-| 2 · Learn | How a network learns from its mistakes (gradient descent) | Next |
-| 3 · Talk | How a chatbot picks the next word (probabilities, temperature) | Next |
-| 4 · Create | How an image appears out of noise (diffusion) | Next |
+| Chapter | What you see |
+|---|---|
+| **1 · Search** | How AI finds things by meaning instead of by words (embeddings, RAG) |
+| **2 · Learn** | How a network learns from its mistakes (loss, gradient descent, backpropagation) |
+| **3 · See** | How AI recognises what's in a picture (convolution, pooling, softmax) |
+| **4 · Talk** | How a chatbot picks the next word (probabilities, sampling, temperature) |
+| **5 · Create** | How an image appears out of noise (diffusion) |
 
-The interface is in English and Portuguese (switch in the top bar).
+Every chapter is a short walk-through, one idea per screen, ending with a case where the model fails, because
+seeing where it breaks is the fastest way to see what it really does. The interface is in English and Portuguese
+(switch in the top bar).
 
 ## Chapter 1 · Search
 
@@ -48,6 +51,52 @@ The ranking always uses all 384 dimensions.
   iteration), t-SNE (exact, with placement of new points by gradient descent) and the RAG prompt. No ML library
   besides the model runtime.
 
+## Chapter 2 · Learn
+
+Pick a pattern of dots (circle, moons, corners) and watch a neural network with 2 inputs, 8 hidden neurons and
+1 output learn to split the colours. The background is what the network believes at each point.
+
+- Before training, the random network gets 40 of the 120 circle dots right; after 1,000 rounds of gradient descent,
+  all 120.
+- The failure case: with a single neuron the border can only be a straight line, so it stops at 82 of 120.
+- Written by hand in [src/chapters/learn/core](src/chapters/learn/core): forward pass, cross-entropy loss,
+  backpropagation, full-batch gradient descent.
+
+## Chapter 3 · See
+
+Draw a circle, a square or a triangle with the mouse or a finger. The picture is shrunk to 28 × 28 pixels, four
+3 × 3 windows (vertical, horizontal and two diagonals) slide over it, max pooling zooms each map out to 7 × 7, and a
+softmax classifier votes with the 196 values left.
+
+- The classifier is trained in your browser, on first use: 600 computer-drawn shapes, 100 rounds (the page shows
+  how many milliseconds it took on your device). On 150 drawings it never saw it gets 100% right.
+- The failure case: it never saw a star, so it calls the star a triangle, 96% sure.
+- Real vision models learn thousands of windows in many layers; ours has four, written by hand, so you can see them.
+- Written by hand in [src/chapters/see/core](src/chapters/see/core): rasterising strokes, convolution, max pooling,
+  softmax regression.
+
+## Chapter 4 · Talk
+
+Start a sentence and watch a tiny language model finish it one word at a time: the chances for the next word, where
+they come from (counts in its 46 sentences), the weighted draw, the loop, and what temperature does.
+
+- The failure case: asked for "The capital of Brazil is", it has seen "São Paulo" twice and "Brasília" once after
+  "Brazil is", so it says "São Paulo" with confidence. Fluent is not the same as true.
+- Written by hand in [src/chapters/talk/core](src/chapters/talk/core): a word n-gram model (two words of context,
+  with back-off), temperature and sampling. Real chatbots use a neural network instead of counts; the loop is the same.
+
+## Chapter 5 · Create
+
+Pick what to draw and watch a 32 × 32 image appear out of 3,072 random numbers in 40 steps: how training ruins
+pictures with noise, the model's one skill (guessing what is under the noise), the denoising steps, and how the
+prompt steers the guess.
+
+- The generator knows 12 pictures (4 subjects × 3 variations). With so few, the best guess under the noise can be
+  computed exactly (the average of the pictures, each weighted by how well it explains the noisy image), so no
+  network is trained. The sampling loop (DDIM with a cosine schedule) is the one real models use.
+- The failure case: it never saw a cat, so "a cat" turns into one of the pictures it knows.
+- Written by hand in [src/chapters/create/core](src/chapters/create/core).
+
 ## Run it
 
 Requires Node.js 22+.
@@ -61,7 +110,7 @@ On Windows, `run.cmd` builds and opens the production version.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests for the core math (vitest) |
+| `npm test` | Unit tests for every chapter's core math (vitest) |
 | `npm run typecheck` | TypeScript, strict |
 | `npm run build` | Production build in `dist/` |
 | `npm run embed` | Recomputes the corpus vectors after changing the corpus, the presets or the model |
@@ -72,12 +121,14 @@ On Windows, `run.cmd` builds and opens the production version.
 ```
 src/
   main.ts, home.ts           shell, routing, chapter list
-  shared/                    i18n (EN/PT), DOM helper, styles
-  chapters/search/
+  shared/                    i18n (EN/PT), the step-by-step walk-through, canvas, seeded random, styles
+  chapters/<chapter>/
     core/                    the math, no DOM (tested in tests/)
+    strings.ts               every text on screen, EN + PT
+    page.ts                  the chapter UI, loaded only when opened
+  chapters/search/
     data/                    corpus (EN + PT), presets, precomputed vectors
     worker.ts, model.ts      the embedding model in a Web Worker
-    page.ts, map.ts, ...     the chapter UI
 scripts/                     embed-corpus.ts, report.ts (run with Node 22+, no build step)
 ```
 

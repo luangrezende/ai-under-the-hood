@@ -10,7 +10,8 @@ import { cellAt, drawVector } from "./vector-strip.ts";
 import { model, type ModelState } from "./model.ts";
 import { S, fill } from "./strings.ts";
 import { getLang, t, type Lang } from "../../shared/i18n.ts";
-import { h, prefersReducedMotion } from "../../shared/dom.ts";
+import { h } from "../../shared/dom.ts";
+import { at, flowList, mountStepper, screen, startScreen, tween } from "../../shared/stepper.ts";
 
 const TOP = 3;
 /** The examples offered on the first screen; the others stay in presets.json for the report. */
@@ -62,41 +63,6 @@ function presetQuery(id: string, lang: Lang): Query {
 
 const resolved = (cssVar: string) => getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
 
-/** One idea per screen: a title, a short text, one visual and the technical name in small print. */
-function screen(title: string, term: string | null, ...body: Node[]): HTMLElement {
-  return h(
-    "section",
-    { class: "screen", hidden: true },
-    h("h2", { tabindex: -1 }, title),
-    ...body,
-    term ? h("p", { class: "term" }, `${t(S.techName)}: ${term}`) : null,
-  );
-}
-
-// ---------- animation ----------
-// Each screen plays its animation once when it appears (class "play" on the screen). Elements start from their
-// final look, and CSS keyframes animate *from* the hidden state, so with reduced motion everything is simply shown.
-
-/** Marks an element to rise into view `ms` after its screen appears. */
-function at<T extends HTMLElement>(el: T, ms: number, kind = "a-rise"): T {
-  el.classList.add(kind);
-  el.style.setProperty("--d", String(Math.round(ms)));
-  return el;
-}
-
-/** A row of boxes joined by arrows, appearing one after the other; `on` marks the box this chapter is about. */
-function flowList(labels: string[], on: number, vertical = false, start = 0, gap = 220): HTMLOListElement {
-  const items = labels.flatMap((label, i) => [
-    i > 0 ? h("li", { class: "arrow", "aria-hidden": "true" }, "→") : null,
-    h("li", { class: i === on ? "on" : undefined }, label),
-  ]);
-  return h(
-    "ol",
-    { class: vertical ? "flow vertical" : "flow" },
-    ...items.filter((x) => x !== null).map((li, i) => at(li, start + i * gap)),
-  );
-}
-
 /** Rough reading time, so a sentence has been read before the next thing moves. */
 const PUZZLE_ANSWER_AT = 900;
 const PUZZLE_CHECK_AT = 1900;
@@ -117,7 +83,6 @@ export function mountSearch(root: HTMLElement): () => void {
 
   let query: Query | null = null;
   let busy = 0;
-  let current = 0;
 
   // ---------- screen 0: pick a question ----------
   const input = h("input", {
@@ -131,15 +96,8 @@ export function mountSearch(root: HTMLElement): () => void {
   const form = h("form", { class: "query-form", role: "search" }, input, h("button", { class: "btn", type: "submit" }, t(S.search)));
   const choices = h("div", { class: "choices" });
   const status = h("p", { class: "model-status", "aria-live": "polite" });
-  const start = h(
-    "section",
-    { class: "screen start", hidden: true },
-    h("h1", { tabindex: -1 }, t(S.title)),
-    h("p", { class: "lede" }, t(S.lede)),
-    choices,
-    form,
-    status,
-  );
+  const start = startScreen(t(S.title), t(S.lede), choices, form, status);
+
 
   // ---------- the walk-through ----------
   const askedQuote = h("p", { class: "quote" });
@@ -191,67 +149,29 @@ export function mountSearch(root: HTMLElement): () => void {
   ];
   const MAP_SCREEN = 5;
   const VECTOR_SCREEN = 4;
-  const steps = screens.length - 1;
-
-  // ---------- chrome: the current question on top, navigation at the bottom ----------
-  const questionText = h("span", { class: "q" });
-  const changeBtn = h("button", { class: "link", type: "button" }, t(S.change));
-  const questionBar = h("div", { class: "question-bar" }, h("span", { class: "label" }, `${t(S.question)}:`), questionText, changeBtn);
-  const progress = h("div", { class: "progress", "aria-hidden": "true" }, ...screens.slice(1).map(() => h("span")));
-  const counter = h("span", { class: "counter", "aria-live": "polite" });
-  const backBtn = h("button", { class: "btn", type: "button" }, `← ${t(S.back)}`);
-  const nextBtn = h("button", { class: "btn primary", type: "button" }, `${t(S.next)} →`);
-  const nav = h("nav", { class: "stepper-nav" }, backBtn, counter, nextBtn);
-  const top = h("div", { class: "walk-top" }, questionBar, progress);
-
-  root.append(h("div", { class: "walk" }, top, ...screens, nav));
 
   const map = new MeaningMap(mapCanvas);
   map.setData(docs, data.map);
   let mapQuery: MapQuery | null = null;
+  let stopVector = () => {};
 
-  /** The 384 numbers appear one by one, left to right, like the model writing them out. */
-  let vectorFrame = 0;
-  function fillVector(vector: number[]) {
-    if (prefersReducedMotion()) {
-      drawVector(vectorCanvas, vector);
-      return;
-    }
-    const begin = performance.now() + 300;
-    const duration = 1300;
-    const tick = (now: number) => {
-      const p = Math.min(1, Math.max(0, (now - begin) / duration));
-      drawVector(vectorCanvas, vector, undefined, Math.round(p * vector.length));
-      if (p < 1) vectorFrame = requestAnimationFrame(tick);
-    };
-    vectorFrame = requestAnimationFrame(tick);
-  }
-
-  function show(n: number, focus = true) {
-    if (!query && n > 0) return;
-    current = Math.max(0, Math.min(steps, n));
-    lastScreen = current;
-    screens.forEach((s, i) => (s.hidden = i !== current));
-    const walking = current > 0;
-    top.hidden = !walking;
-    nav.hidden = !walking;
-    [...progress.children].forEach((bar, i) => bar.classList.toggle("done", i < current));
-    counter.textContent = `${current} ${t(S.of)} ${steps}`;
-    nextBtn.classList.toggle("gone", current === steps);
-    nextBtn.disabled = current === steps;
-    // Restart this screen's animation: drop the class, force a layout, add it back.
-    for (const s of screens) s.classList.remove("play");
-    void screens[current].offsetWidth;
-    screens[current].classList.add("play");
-    // Canvases have no size while hidden, so draw them when their screen appears.
-    cancelAnimationFrame(vectorFrame);
-    if (current === VECTOR_SCREEN && query) fillVector(query.vector);
-    if (current === MAP_SCREEN && mapQuery) map.setQuery(mapQuery, true);
-    if (focus) {
-      window.scrollTo(0, 0);
-      screens[current].querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
-    }
-  }
+  const stepper = mountStepper(root, {
+    screens,
+    choiceLabel: t(S.question),
+    ready: () => query !== null,
+    onShow(n) {
+      lastScreen = n;
+      stopVector();
+      // Canvases have no size while hidden, so draw them when their screen appears.
+      // The 384 numbers appear one by one, like the model writing them out.
+      if (n === VECTOR_SCREEN && query) {
+        const v = query.vector;
+        stopVector = tween(1300, (p) => drawVector(vectorCanvas, v, undefined, Math.round(p * v.length)), 300);
+      }
+      if (n === MAP_SCREEN && mapQuery) map.setQuery(mapQuery, true);
+    },
+  });
+  const show = (n: number, focus = true) => stepper.show(n, focus);
 
   // ---------- screen 0 ----------
   for (const id of FEATURED) {
@@ -291,7 +211,7 @@ export function mountSearch(root: HTMLElement): () => void {
     try {
       const out = await model.embed(text);
       run({ text, presetId: null, vector: out.vector, tokens: out.tokens });
-      if (current === 0) show(1);
+      if (stepper.current === 0) show(1);
     } catch {
       // The status line already shows the error.
     } finally {
@@ -304,7 +224,7 @@ export function mountSearch(root: HTMLElement): () => void {
   function run(q: Query) {
     query = q;
     lastQuery = { text: q.text, presetId: q.presetId };
-    questionText.textContent = `“${q.text}”`;
+    stepper.setChoice(`“${q.text}”`);
 
     const started = performance.now();
     const meaningRank = rankBySimilarity(q.vector, data.vectors);
@@ -382,28 +302,18 @@ export function mountSearch(root: HTMLElement): () => void {
   }
 
   // ---------- navigation ----------
-  backBtn.addEventListener("click", () => show(current - 1));
-  nextBtn.addEventListener("click", () => show(current + 1));
-  changeBtn.addEventListener("click", () => show(0));
   restartBtn.addEventListener("click", () => show(0));
   limitBtn.addEventListener("click", () => {
     run(presetQuery(LIMIT_EXAMPLE, lang));
     show(1);
   });
-  const onKey = (e: KeyboardEvent) => {
-    if (current === 0 || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target instanceof HTMLInputElement) return;
-    if (e.key === "ArrowRight") show(current + 1);
-    else if (e.key === "ArrowLeft") show(current - 1);
-  };
-  window.addEventListener("keydown", onKey);
 
   vectorCanvas.addEventListener("pointermove", (e) => {
     if (!query) return;
     const i = cellAt(vectorCanvas, e.clientX, e.clientY, query.vector.length);
     vectorCanvas.title = i >= 0 ? `#${i + 1}: ${query.vector[i].toFixed(4)}` : "";
   });
-  const redraw = () => current === VECTOR_SCREEN && query && drawVector(vectorCanvas, query.vector);
+  const redraw = () => stepper.current === VECTOR_SCREEN && query && drawVector(vectorCanvas, query.vector);
   window.addEventListener("resize", redraw);
 
   // Come back to where the reader was, in the current language when the question was an example.
@@ -417,11 +327,11 @@ export function mountSearch(root: HTMLElement): () => void {
   } else show(0, false);
 
   return () => {
-    cancelAnimationFrame(vectorFrame);
+    stopVector();
+    stepper.destroy();
     unsubscribe();
     map.destroy();
     window.removeEventListener("resize", redraw);
-    window.removeEventListener("keydown", onKey);
   };
 }
 

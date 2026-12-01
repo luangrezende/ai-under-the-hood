@@ -17,19 +17,25 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "learn",
-    ready: false,
+    ready: true,
     name: { en: "Learn", pt: "Aprende" },
     title: { en: "How a network learns from its mistakes", pt: "Como uma rede aprende com os erros" },
   },
   {
+    id: "see",
+    ready: true,
+    name: { en: "See", pt: "Enxerga" },
+    title: { en: "How AI recognises what's in a picture", pt: "Como a IA reconhece o que há numa imagem" },
+  },
+  {
     id: "talk",
-    ready: false,
+    ready: true,
     name: { en: "Talk", pt: "Fala" },
     title: { en: "How a chatbot picks the next word", pt: "Como um chatbot escolhe a próxima palavra" },
   },
   {
     id: "create",
-    ready: false,
+    ready: true,
     name: { en: "Create", pt: "Cria" },
     title: { en: "How an image appears out of noise", pt: "Como uma imagem surge do ruído" },
   },

@@ -10,6 +10,10 @@ const REPO = "https://github.com/luangrezende/ai-under-the-hood";
 const pages: Record<string, () => Promise<Mount>> = {
   "": async () => mountHome,
   search: async () => (await import("./chapters/search/page.ts")).mountSearch,
+  learn: async () => (await import("./chapters/learn/page.ts")).mountLearn,
+  see: async () => (await import("./chapters/see/page.ts")).mountSee,
+  talk: async () => (await import("./chapters/talk/page.ts")).mountTalk,
+  create: async () => (await import("./chapters/create/page.ts")).mountCreate,
 };
 
 const app = document.getElementById("app")!;
