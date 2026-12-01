@@ -14,7 +14,10 @@ export function cellColor(value: number, maxAbs: number): string {
   return value < 0 ? mix(MID, NEG, t) : mix(MID, POS, t);
 }
 
-export function drawVector(canvas: HTMLCanvasElement, vector: readonly number[], columns = 48): void {
+const EMPTY = "rgb(26,30,40)";
+
+/** Draws the first `shown` numbers (all by default); the rest are empty cells, so the grid can fill in. */
+export function drawVector(canvas: HTMLCanvasElement, vector: readonly number[], columns = 48, shown = vector.length): void {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(rect.width * dpr);
@@ -29,7 +32,7 @@ export function drawVector(canvas: HTMLCanvasElement, vector: readonly number[],
   const hgt = (rect.height - gap * (rows - 1)) / rows;
   const maxAbs = Math.max(...vector.map(Math.abs));
   vector.forEach((v, i) => {
-    ctx.fillStyle = cellColor(v, maxAbs);
+    ctx.fillStyle = i < shown ? cellColor(v, maxAbs) : EMPTY;
     ctx.fillRect((i % columns) * (w + gap), Math.floor(i / columns) * (hgt + gap), w, hgt);
   });
 }

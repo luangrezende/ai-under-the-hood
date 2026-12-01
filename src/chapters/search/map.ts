@@ -43,6 +43,7 @@ export class MeaningMap {
     this.resize = new ResizeObserver(() => this.draw());
     this.resize.observe(canvas);
     canvas.addEventListener("pointermove", (e) => this.pointer(e));
+    canvas.addEventListener("pointerdown", (e) => this.pointer(e)); // a tap on touch screens
     canvas.addEventListener("pointerleave", () => this.setHover(-1));
   }
 
@@ -58,16 +59,17 @@ export class MeaningMap {
     this.draw();
   }
 
-  setQuery(query: MapQuery | null): void {
+  /** Shows the question; with `animate`, the star travels along its placement path. */
+  setQuery(query: MapQuery | null, animate = true): void {
     this.query = query;
     cancelAnimationFrame(this.frame);
-    if (!query || prefersReducedMotion()) {
+    if (!query || !animate || prefersReducedMotion()) {
       this.progress = 1;
       this.draw();
       return;
     }
     const started = performance.now();
-    const duration = 1100;
+    const duration = 1600;
     const tick = (now: number) => {
       // rAF timestamps can be slightly earlier than `started`, so clamp at both ends.
       const t = Math.min(1, Math.max(0, (now - started) / duration));
