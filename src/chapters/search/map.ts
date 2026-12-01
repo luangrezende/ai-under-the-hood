@@ -14,7 +14,6 @@ export interface MapQuery {
   /** Every step of the placement, so the star can travel along it. */
   readonly path: Point[];
   readonly meaning: number[];
-  readonly keyword: number[];
 }
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -167,15 +166,14 @@ export class MeaningMap {
     ctx.clearRect(0, 0, rect.width, rect.height);
     if (this.points.length === 0) return;
 
-    const surface = css("--panel");
+    const surface = css("--bg");
     const text = css("--text");
     const muted = css("--muted");
     const accent = css("--accent");
     const screen = this.points.map(toScreen);
     const q = this.queryPoint(toScreen);
     const meaning = this.query?.meaning ?? [];
-    const keyword = this.query?.keyword ?? [];
-    const focus = new Set([...meaning, ...keyword, this.hover, this.highlight]);
+    const focus = new Set([...meaning, this.hover, this.highlight]);
 
     // Lines from the question to its closest sentences, drawn as the star arrives.
     if (q && this.progress > 0.6) {
@@ -183,8 +181,8 @@ export class MeaningMap {
       meaning.forEach((i, rank) => {
         const [x, y] = screen[i];
         ctx.strokeStyle = accent;
-        ctx.globalAlpha = alpha * (1 - rank * 0.15);
-        ctx.lineWidth = rank === 0 ? 2.5 : 1.5;
+        ctx.globalAlpha = alpha * (rank === 0 ? 1 : 0.6);
+        ctx.lineWidth = rank === 0 ? 2 : 1.5;
         ctx.beginPath();
         ctx.moveTo(q[0], q[1]);
         ctx.lineTo(x, y);
@@ -197,7 +195,7 @@ export class MeaningMap {
     screen.forEach(([x, y], i) => {
       const doc = this.docs[i];
       const dim = this.query && !focus.has(i);
-      ctx.globalAlpha = dim ? 0.35 : 1;
+      ctx.globalAlpha = dim ? 0.3 : 1;
       ctx.beginPath();
       ctx.arc(x, y, focus.has(i) && this.query ? 6 : 5, 0, Math.PI * 2);
       ctx.fillStyle = doc.color;
@@ -207,20 +205,6 @@ export class MeaningMap {
       ctx.stroke();
     });
     ctx.globalAlpha = 1;
-
-    // Keyword matches: dashed rings, wherever they are on the map.
-    if (this.progress > 0.6) {
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = text;
-      ctx.lineWidth = 1.5;
-      for (const i of keyword) {
-        const [x, y] = screen[i];
-        ctx.beginPath();
-        ctx.arc(x, y, 11, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
 
     for (const i of [this.hover, this.highlight]) {
       if (i < 0) continue;

@@ -22,7 +22,7 @@ app.append(
   h(
     "header",
     { class: "topbar" },
-    h("a", { class: "brand", href: "#/" }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "AI Under the Hood"),
+    h("a", { class: "brand", href: "#/" }, "AI Under the Hood"),
     nav,
     h("span", { class: "spacer" }),
     langSwitch,

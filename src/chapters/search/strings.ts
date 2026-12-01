@@ -3,80 +3,50 @@ import type { Lang } from "../../shared/i18n.ts";
 type Text = Record<Lang, string>;
 
 export const S = {
-  eyebrow: { en: "Chapter 1 · Search", pt: "Capítulo 1 · Busca" },
-  title: { en: "How AI finds things: by meaning, not by words", pt: "Como a IA busca: pelo significado, não pelas palavras" },
+  title: { en: "How AI searches by meaning", pt: "Como a IA busca pelo significado" },
   lede: {
-    en: "Type a question and watch it turn into numbers, land on a map of meaning and pull up the closest sentences, even the ones that share no word with it.",
-    pt: "Digite uma pergunta e veja ela virar números, cair num mapa de significados e trazer as frases mais próximas, até as que não têm nenhuma palavra em comum com ela.",
+    en: "Pick a question and follow what happens to it, step by step.",
+    pt: "Escolha uma pergunta e veja o que acontece com ela, passo a passo.",
   },
-  placeholder: { en: "Ask something, in English or Portuguese…", pt: "Pergunte algo, em português ou inglês…" },
+  placeholder: { en: "Ask something, in English or Portuguese", pt: "Pergunte algo, em português ou inglês" },
   search: { en: "Search", pt: "Buscar" },
-  examples: { en: "Try one:", pt: "Experimente:" },
-  why: { en: "Why this one", pt: "Por que esta" },
 
   modelIdle: {
-    en: "The examples are precomputed. Your own words need the model: a one-time 135 MB download that then runs in your browser.",
-    pt: "Os exemplos já vêm calculados. Para suas próprias palavras, o modelo baixa uma vez (135 MB) e roda no seu navegador.",
+    en: "Examples are instant. Your own question downloads a 135 MB model once, then runs in your browser.",
+    pt: "Os exemplos são instantâneos. Uma pergunta sua baixa um modelo de 135 MB uma vez, que roda no seu navegador.",
   },
-  modelLoad: { en: "Load the model", pt: "Carregar o modelo" },
   modelLoading: { en: "Downloading the model", pt: "Baixando o modelo" },
-  modelReady: {
-    en: "Model ready. It runs in your browser: nothing you type leaves this page.",
-    pt: "Modelo pronto. Ele roda no seu navegador: nada do que você digita sai desta página.",
-  },
+  modelReady: { en: "Model ready. Nothing you type leaves your browser.", pt: "Modelo pronto. Nada do que você digita sai do seu navegador." },
   modelError: { en: "The model failed to load:", pt: "O modelo não carregou:" },
-  thinking: { en: "Turning your words into numbers…", pt: "Transformando suas palavras em números…" },
+  thinking: { en: "Reading your question…", pt: "Lendo sua pergunta…" },
 
-  step1: { en: "1 · Words become tokens", pt: "1 · Palavras viram tokens" },
+  step1: { en: "The words are split into pieces", pt: "As palavras viram pedaços" },
   step1Caption: {
-    en: "The model doesn't read words. It reads pieces from a fixed vocabulary of {vocab} pieces, each with an id. ▁ marks the start of a word.",
-    pt: "O modelo não lê palavras. Ele lê pedaços de um vocabulário fixo de {vocab} pedaços, cada um com um número. ▁ marca o começo de uma palavra.",
+    en: "The model doesn't read words. It reads pieces from a fixed list of {vocab}.",
+    pt: "O modelo não lê palavras. Ele lê pedaços de uma lista fixa de {vocab}.",
   },
-  step2: { en: "2 · Tokens become a vector", pt: "2 · Tokens viram um vetor" },
+  step2: { en: "The pieces become 384 numbers", pt: "Os pedaços viram 384 números" },
   step2Caption: {
-    en: "384 numbers. None of them means anything alone; together they place the sentence in a space where similar meanings sit close.",
-    pt: "384 números. Nenhum significa nada sozinho; juntos, eles colocam a frase num espaço onde significados parecidos ficam perto.",
+    en: "Each square is one number: orange above zero, blue below. Alone they mean nothing. Together they describe what the sentence is about.",
+    pt: "Cada quadrado é um número: laranja acima de zero, azul abaixo. Sozinhos não dizem nada. Juntos, descrevem do que a frase fala.",
   },
-  step2Compare: {
-    en: "Hover a result to compare its vector with yours.",
-    pt: "Passe o mouse num resultado para comparar o vetor dele com o seu.",
-  },
-  yourVector: { en: "your question", pt: "sua pergunta" },
-  similarity: { en: "similarity", pt: "similaridade" },
-
-  step3: { en: "3 · The map of meaning", pt: "3 · O mapa de significados" },
+  step3: { en: "Similar meanings land close together", pt: "Significados parecidos ficam perto" },
   step3Caption: {
-    en: "Each dot is one of {n} sentences. 384 dimensions don't fit on a screen, so t-SNE draws a 2D map that keeps who is near whom. The ranking below uses all 384.",
-    pt: "Cada ponto é uma das {n} frases. 384 dimensões não cabem na tela, então o t-SNE desenha um mapa 2D que mantém quem está perto de quem. O ranking abaixo usa as 384.",
+    en: "Each dot is one of {n} sentences, drawn in 2D with t-SNE. The star is your question; the lines go to its 3 closest sentences.",
+    pt: "Cada ponto é uma das {n} frases, desenhadas em 2D com t-SNE. A estrela é sua pergunta; as linhas vão até as 3 frases mais próximas.",
   },
-  legendMeaning: { en: "closest by meaning", pt: "mais perto no significado" },
-  legendKeyword: { en: "best keyword matches", pt: "melhores por palavra-chave" },
-  legendQuery: { en: "your question", pt: "sua pergunta" },
+  step4: { en: "Same words or same meaning?", pt: "Mesmas palavras ou mesmo significado?" },
+  keywordTitle: { en: "Same words", pt: "Mesmas palavras" },
+  keywordSub: { en: "Classic keyword search (BM25)", pt: "Busca clássica por palavra-chave (BM25)" },
+  keywordNone: { en: "No sentence shares a word with the question.", pt: "Nenhuma frase tem uma palavra da pergunta." },
+  meaningTitle: { en: "Same meaning", pt: "Mesmo significado" },
+  meaningSub: { en: "Search by embeddings (cosine similarity)", pt: "Busca por embeddings (similaridade de cosseno)" },
 
-  step4: { en: "4 · Compare and rank", pt: "4 · Comparar e ranquear" },
-  keywordTitle: { en: "Keyword search (BM25)", pt: "Busca por palavra-chave (BM25)" },
-  keywordCaption: {
-    en: "Counts shared words, giving rare words more weight. Highlighted: the words it matched.",
-    pt: "Conta palavras em comum, dando mais peso às raras. Em destaque: as palavras que bateram.",
-  },
-  keywordNone: { en: "No sentence shares a word with your question.", pt: "Nenhuma frase tem uma palavra da sua pergunta." },
-  meaningTitle: { en: "Search by meaning (embeddings)", pt: "Busca por significado (embeddings)" },
-  meaningCaption: {
-    en: "Cosine similarity: how much two lists of 384 numbers point the same way (1 = same direction).",
-    pt: "Similaridade de cosseno: o quanto duas listas de 384 números apontam para o mesmo lado (1 = mesma direção).",
-  },
-  stats: {
-    en: "{n} comparisons, {mults} multiplications, {ms} ms in your browser.",
-    pt: "{n} comparações, {mults} multiplicações, {ms} ms no seu navegador.",
-  },
-
-  step5: { en: "5 · What a chatbot would read (RAG)", pt: "5 · O que um chatbot leria (RAG)" },
+  step5: { en: "What the chatbot reads", pt: "O que o chatbot lê" },
   step5Caption: {
-    en: "In RAG, the language model never searches anything. The search picks the 3 closest sentences and pastes them into the prompt; the model only reads them.",
-    pt: "No RAG, o modelo de linguagem não busca nada. A busca escolhe as 3 frases mais próximas e cola no prompt; o modelo só lê.",
+    en: "A chatbot with search (RAG) doesn't look anything up itself. The 3 closest sentences are pasted into its prompt, and it only reads them.",
+    pt: "Um chatbot com busca (RAG) não procura nada sozinho. As 3 frases mais próximas são coladas no prompt, e ele só lê.",
   },
-  copy: { en: "Copy", pt: "Copiar" },
-  copied: { en: "Copied", pt: "Copiado" },
 
   topics: {
     cooking: { en: "cooking", pt: "cozinha" },
@@ -89,11 +59,11 @@ export const S = {
     money: { en: "money", pt: "dinheiro" },
   } as Record<string, Text>,
 
-  /** Shown after picking an example. Kept in line with `npm run report`. */
+  /** Shown under the comparison after picking an example. Kept in line with `npm run report`. */
   presetWhy: {
     car: {
-      en: "The sentence about a weak battery on frosty days shares no word with the question. Keyword search can only match 'car', 'cold' and 'morning' elsewhere; search by meaning finds the right one.",
-      pt: "A frase da bateria fraca em dias gelados não tem nenhuma palavra da pergunta. A palavra-chave só acha 'carro', 'manhã' e 'fria' em outros textos; o significado acha a certa.",
+      en: "The right answer, about a weak battery on frosty days, shares no word with the question. Keyword search can only find 'car', 'cold' and 'morning' in unrelated sentences.",
+      pt: "A resposta certa, da bateria fraca em dias gelados, não tem nenhuma palavra da pergunta. A palavra-chave só acha 'carro', 'manhã' e 'fria' em frases que não têm nada a ver.",
     },
     save: {
       en: "Keyword search matches 'save' in a sentence about backing up files. Search by meaning goes to the money sentences.",
@@ -120,8 +90,8 @@ export const S = {
       pt: "Busca por significado não é mágica: o modelo entende mal o 'sem'. O bolo com três xícaras de açúcar vem em primeiro.",
     },
     cross: {
-      en: "A question in Portuguese over English sentences. No word in common, yet the vectors land in the same place: this model was trained on more than 50 languages.",
-      pt: "Uma pergunta em inglês sobre frases em português. Nenhuma palavra em comum, e mesmo assim os vetores caem no mesmo lugar: o modelo foi treinado em mais de 50 idiomas.",
+      en: "A question in Portuguese over English sentences. No word in common, yet it lands in the right place: this model was trained on more than 50 languages.",
+      pt: "Uma pergunta em inglês sobre frases em português. Nenhuma palavra em comum, e mesmo assim ela cai no lugar certo: o modelo foi treinado em mais de 50 idiomas.",
     },
   } as Record<string, Text>,
 };
