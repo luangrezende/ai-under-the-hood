@@ -121,7 +121,8 @@ On Windows, `run.cmd` builds and opens the production version.
 ```
 src/
   main.ts, home.ts           shell, routing, chapter list
-  shared/                    i18n (EN/PT), the step-by-step walk-through, canvas, seeded random, styles
+  home-thumbs.ts             the chapter pictures on the home page, drawn by each chapter's own code
+  shared/                    i18n (EN/PT), the step-by-step walk-through, progress, canvas, seeded random, styles
   chapters/<chapter>/
     core/                    the math, no DOM (tested in tests/)
     strings.ts               every text on screen, EN + PT

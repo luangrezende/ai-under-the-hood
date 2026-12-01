@@ -74,14 +74,22 @@ h1, h2, h3 { margin: 0; line-height: 1.25; letter-spacing: -0.015em; }
 .lede { color: var(--muted); font-size: 18px; margin: 12px 0 0; }
 
 /* ---------- home ---------- */
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.intro-actions .btn { display: inline-block; }
+.intro-actions .meta { color: var(--faint); font-size: 14px; }
 .chapters { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.chapter { display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.chapter { display: grid; grid-template-columns: 88px 1fr auto; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .chapters li:last-child .chapter { border-bottom: 0; }
-.chapter .n { color: var(--faint); font-family: var(--mono); font-size: 14px; }
+.thumb { display: block; width: 88px; height: 88px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.thumb.ready { animation: fade 0.4s both; }
+a.chapter:hover .thumb { border-color: var(--accent); }
+.chapter .n { color: var(--faint); font-family: var(--mono); font-size: 14px; font-weight: 400; margin-right: 10px; }
 .chapter .text { display: flex; flex-direction: column; }
 .chapter .text strong { font-size: 18px; font-weight: 600; }
 .chapter .text span { color: var(--muted); }
-.chapter .end { color: var(--muted); font-size: 14px; }
+.chapter .text .does { color: var(--faint); font-size: 14px; margin-top: 2px; }
+.chapter .end { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.chapter .end.done { color: var(--accent); }
 a.chapter:hover strong, a.chapter:hover .end { color: var(--accent); }
 .chapter.soon strong, .chapter.soon .end { color: var(--faint); }
 .chapter.soon .text span { color: var(--faint); }
@@ -274,6 +282,8 @@ figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-to
   .tabs { order: 3; width: 100%; justify-content: space-between; gap: 8px; }
   .gh, .tabs .soon { display: none; }
   .intro { padding: 32px 0 24px; }
+  .chapter { grid-template-columns: 64px 1fr auto; gap: 14px; }
+  .thumb { width: 64px; height: 64px; }
   .intro h1, .start h1 { font-size: 30px; }
   .lede { font-size: 17px; }
   .start { padding-top: 32px; }

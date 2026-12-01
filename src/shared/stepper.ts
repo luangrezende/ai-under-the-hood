@@ -4,6 +4,7 @@
 
 import { h, prefersReducedMotion } from "./dom.ts";
 import { t } from "./i18n.ts";
+import { markFinished } from "./progress.ts";
 
 const S = {
   back: { en: "Back", pt: "Voltar" },
@@ -133,6 +134,7 @@ export function mountStepper(root: HTMLElement, opts: StepperOptions): Stepper {
     counter.textContent = `${current} ${t(S.of)} ${steps}`;
     nextBtn.classList.toggle("gone", current === steps);
     nextBtn.disabled = current === steps;
+    if (current === steps) markFinished();
     // Restart this screen's animation: drop the class, force a layout, add it back.
     for (const s of screens) s.classList.remove("play");
     void screens[current].offsetWidth;
