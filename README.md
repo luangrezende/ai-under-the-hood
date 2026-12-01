@@ -1,9 +1,20 @@
 # AI Under the Hood
 
-AI tools look like magic. This project opens them up one part at a time and shows what happens inside,
-step by step, with real models running in your browser and code short enough to read in an afternoon.
+[![Live demo](https://img.shields.io/badge/live%20demo-luangrezende.github.io-6f86ff)](https://luangrezende.github.io/ai-under-the-hood/)
+[![Test and deploy](https://github.com/luangrezende/ai-under-the-hood/actions/workflows/pages.yml/badge.svg)](https://github.com/luangrezende/ai-under-the-hood/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Try it:** https://luangrezende.github.io/ai-under-the-hood/
+Visual explainers of how AI works, running in your browser: five short chapters that open up search, learning,
+vision, chatbots and image generation one step at a time, with real models and code short enough to read in an
+afternoon. **Try it:** https://luangrezende.github.io/ai-under-the-hood/
+
+![Home page of AI Under the Hood: a dark page with the title "AI, under the hood", a "Start with Search" button and the list of chapters with a small picture for each](docs/images/home.png)
+
+![Learn chapter, step 6 of 7: a scatter of orange and blue dots with the shape the trained network drew around the orange ones](docs/images/learn-train.png)
+
+![Search chapter, step 5 of 8: 96 sentences drawn as dots on a 2D map, grouped by topic, with the question shown as a star landing in the cars neighbourhood](docs/images/search-map.png)
+
+## What it does
 
 | Chapter | What you see |
 |---|---|
@@ -13,11 +24,28 @@ step by step, with real models running in your browser and code short enough to 
 | **4 · Talk** | How a chatbot picks the next word (probabilities, sampling, temperature) |
 | **5 · Create** | How an image appears out of noise (diffusion) |
 
-Every chapter is a short walk-through, one idea per screen, ending with a case where the model fails, because
-seeing where it breaks is the fastest way to see what it really does. The interface is in English and Portuguese
-(switch in the top bar).
+- Every chapter is a short walk-through, one idea per screen, ending with a case where the model fails, because
+  seeing where it breaks is the fastest way to see what it really does.
+- The interface is in English and Portuguese (switch in the top bar).
+- The math is written by hand in each chapter's `core/` folder and covered by unit tests. The only library doing
+  AI work is the model runtime, used by chapter 1.
 
-## Chapter 1 · Search
+## Quick start
+
+Requires Node.js 22+.
+
+```bash
+git clone https://github.com/luangrezende/ai-under-the-hood.git
+cd ai-under-the-hood
+npm ci
+npm run dev        # http://localhost:5280
+```
+
+On Windows, `run.cmd` builds the production version and opens it at the same address.
+
+## How it works
+
+### Chapter 1 · Search
 
 Type a question and follow it through the five steps a semantic search (and every RAG chatbot) goes through:
 
@@ -41,17 +69,14 @@ The 2D map is only a drawing. The nearest neighbour of a sentence is on the same
 384 dimensions; a straight PCA projection keeps that for 46% of the sentences, the t-SNE map for 76%.
 The ranking always uses all 384 dimensions.
 
-### How it works
-
 - **Model:** [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
   (quantized ONNX build from `Xenova/`), run with [Transformers.js](https://github.com/huggingface/transformers.js) in a
   Web Worker. It is downloaded once (135 MB) and only when you type your own question; the examples are precomputed.
   Nothing you type leaves the browser.
 - **Written by hand, in [src/chapters/search/core](src/chapters/search/core):** cosine similarity, BM25, PCA (power
-  iteration), t-SNE (exact, with placement of new points by gradient descent) and the RAG prompt. No ML library
-  besides the model runtime.
+  iteration), t-SNE (exact, with placement of new points by gradient descent) and the RAG prompt.
 
-## Chapter 2 · Learn
+### Chapter 2 · Learn
 
 Pick a pattern of dots (circle, moons, corners) and watch a neural network with 2 inputs, 8 hidden neurons and
 1 output learn to split the colours. The background is what the network believes at each point.
@@ -62,7 +87,7 @@ Pick a pattern of dots (circle, moons, corners) and watch a neural network with 
 - Written by hand in [src/chapters/learn/core](src/chapters/learn/core): forward pass, cross-entropy loss,
   backpropagation, full-batch gradient descent.
 
-## Chapter 3 · See
+### Chapter 3 · See
 
 Draw a circle, a square or a triangle with the mouse or a finger. The picture is shrunk to 28 × 28 pixels, four
 3 × 3 windows (vertical, horizontal and two diagonals) slide over it, max pooling zooms each map out to 7 × 7, and a
@@ -75,7 +100,7 @@ softmax classifier votes with the 196 values left.
 - Written by hand in [src/chapters/see/core](src/chapters/see/core): rasterising strokes, convolution, max pooling,
   softmax regression.
 
-## Chapter 4 · Talk
+### Chapter 4 · Talk
 
 Start a sentence and watch a tiny language model finish it one word at a time: the chances for the next word, where
 they come from (counts in its 46 sentences), the weighted draw, the loop, and what temperature does.
@@ -85,7 +110,7 @@ they come from (counts in its 46 sentences), the weighted draw, the loop, and wh
 - Written by hand in [src/chapters/talk/core](src/chapters/talk/core): a word n-gram model (two words of context,
   with back-off), temperature and sampling. Real chatbots use a neural network instead of counts; the loop is the same.
 
-## Chapter 5 · Create
+### Chapter 5 · Create
 
 Pick what to draw and watch a 32 × 32 image appear out of 3,072 random numbers in 40 steps: how training ruins
 pictures with noise, the model's one skill (guessing what is under the noise), the denoising steps, and how the
@@ -97,26 +122,7 @@ prompt steers the guess.
 - The failure case: it never saw a cat, so "a cat" turns into one of the pictures it knows.
 - Written by hand in [src/chapters/create/core](src/chapters/create/core).
 
-## Run it
-
-Requires Node.js 22+.
-
-```bash
-npm ci
-npm run dev        # http://localhost:5280
-```
-
-On Windows, `run.cmd` builds and opens the production version.
-
-| Command | What it does |
-|---|---|
-| `npm test` | Unit tests for every chapter's core math (vitest) |
-| `npm run typecheck` | TypeScript, strict |
-| `npm run build` | Production build in `dist/` |
-| `npm run embed` | Recomputes the corpus vectors after changing the corpus, the presets or the model |
-| `npm run report` | Prints keyword vs meaning results for every example, and how much of the map survives in 2D |
-
-## Project layout
+## Project structure
 
 ```
 src/
@@ -131,8 +137,26 @@ src/
     data/                    corpus (EN + PT), presets, precomputed vectors
     worker.ts, model.ts      the embedding model in a Web Worker
 scripts/                     embed-corpus.ts, report.ts (run with Node 22+, no build step)
+tests/                       unit tests for every chapter's core math
+docs/images/                 screenshots used in this README
 ```
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests for every chapter's core math (vitest) |
+| `npm run typecheck` | TypeScript, strict |
+| `npm run build` | Type check, then production build in `dist/` |
+| `npm run embed` | Recomputes the corpus vectors after changing the corpus, the presets or the model |
+| `npm run report` | Prints keyword vs meaning results for every example, and how much of the map survives in 2D |
+
+On Windows, run the tests from a path with an uppercase drive letter (`C:\...`); a lowercase `c:` working directory
+makes vitest fail with "Cannot read properties of undefined (reading 'config')".
+
+CI (`.github/workflows/pages.yml`) runs `npm ci`, `npm test` and `npm run build` on every push to `main` and on pull
+requests, then deploys `dist/` to GitHub Pages from `main`.
 
 ## License
 
-MIT
+[MIT](LICENSE)
