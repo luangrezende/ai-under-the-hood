@@ -30,6 +30,25 @@ afternoon. **Try it:** https://luangrezende.github.io/ai-under-the-hood/
 - The math is written by hand in each chapter's `core/` folder and covered by unit tests. The only library doing
   AI work is the model runtime, used by chapter 1.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    main["main.ts: shell and routing"]
+    home["home.ts: chapter list and thumbnails"]
+    page["chapters/name/page.ts: loaded when opened"]
+    core["core/: the math, no DOM, unit tested"]
+    shared["shared/: i18n EN and PT, stepper, canvas"]
+    worker["Search only: model.ts and worker.ts, Transformers.js in a Web Worker"]
+    main --> home
+    main -->|"dynamic import"| page
+    page --> core
+    page --> shared
+    page --> worker
+```
+
+A static site built with Vite and TypeScript, with no backend. Each chapter loads only when you open it.
+
 ## Quick start
 
 Requires Node.js 22+.
